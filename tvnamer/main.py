@@ -423,6 +423,18 @@ def tvnamer(paths):
         apikey=api_key,
     )
 
+    # tvdb_api 3.1.0's custom cache key expects attributes removed in
+    # requests-cache 1.x. Supply the old defaults so cached requests continue
+    # to distinguish language headers without changing the installed package.
+    if cache is True:
+        cache_backend = tvdb_instance.session.cache
+        if not hasattr(cache_backend, "ignored_parameters"):
+            cache_backend.ignored_parameters = None
+        if not hasattr(cache_backend, "match_headers"):
+            cache_backend.match_headers = True
+        if not hasattr(cache_backend, "has_key"):
+            cache_backend.has_key = cache_backend.contains
+
     for episode in episodes_found:
         process_file(tvdb_instance, episode)
         print("")
